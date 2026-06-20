@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PA Lens - Apple Watch 通知</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: rgba(255,255,255,0.88);
+      --line: rgba(29,29,31,0.1);
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --blue: #0071e3;
+      --green: #248a3d;
+      --red: #d70015;
+      --radius: 8px;
+      --shadow: 0 18px 48px rgba(29,29,31,0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #fbfbfd 0%, var(--bg) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+    .topbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 22px;
+      background: rgba(255,255,255,0.78);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(24px);
+    }
+    .brand strong { display: block; font-size: 17px; }
+    .brand span { display: block; color: var(--muted); font-size: 12px; }
+    main {
+      width: min(760px, calc(100% - 32px));
+      margin: 24px auto;
+      display: grid;
+      gap: 14px;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+      padding: 18px;
+    }
+    h1, h2 { margin: 0; line-height: 1.15; }
+    h1 { font-size: 28px; }
+    h2 { font-size: 17px; margin-bottom: 12px; }
+    p { color: var(--muted); line-height: 1.55; margin: 10px 0 0; }
+    .grid { display: grid; gap: 12px; }
+    label { display: grid; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 650; }
+    input {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0 12px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      outline: none;
+    }
+    input:focus { border-color: rgba(0,113,227,0.55); box-shadow: 0 0 0 3px rgba(0,113,227,0.12); }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .button {
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .status {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      min-height: 78px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.56);
+    }
+    .metric span { display: block; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    .metric strong { display: block; font-size: 18px; }
+    .ok { color: var(--green); }
+    .bad { color: var(--red); }
+    pre {
+      margin: 0;
+      padding: 12px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--muted);
+      white-space: pre-wrap;
+      font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    @media (max-width: 720px) {
+      .topbar { height: auto; padding: 14px; align-items: flex-start; flex-direction: column; }
+      .status { grid-template-columns: 1fr; }
+      .button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>Apple Watch 通知</strong>
+      <span>Trade push settings</span>
+    </div>
+    <div class="row">
+      <a class="button" href="/">返回交易台</a>
+      <a class="button" href="/orders.html">订单盈亏</a>
+    </div>
+  </header>
+  <main>
+    <section class="panel">
+      <h1>开仓和平仓通知</h1>
+      <p>在 iPhone 安装 Bark，复制 Device Key 后填到这里。Apple Watch 会按 iPhone 的通知镜像设置显示交易通知。</p>
+    </section>
+
+    <section class="panel">
+      <h2>推送状态</h2>
+      <div class="status" id="status"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Bark 配置</h2>
+      <div class="grid">
+        <label>
+          Bark Server
+          <input id="serverUrl" placeholder="https://api.day.app">
+        </label>
+        <label>
+          Device Key
+          <input id="deviceKey" placeholder="从 iPhone Bark App 复制">
+        </label>
+        <label>
+          自定义 Webhook
+          <input id="webhookUrl" placeholder="可选">
+        </label>
+        <div class="row">
+          <button class="button primary" id="saveBtn" type="button">保存配置</button>
+          <button class="button" id="testBtn" type="button">发送测试</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>测试结果</h2>
+      <pre id="result">等待测试。</pre>
+    </section>
+  </main>
+  <script src="/notifications.js"></script>
+</body>
+</html>

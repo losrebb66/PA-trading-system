@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PA Lens - 订单盈亏</title>
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --surface: rgba(255, 255, 255, 0.86);
+      --line: rgba(29, 29, 31, 0.1);
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --blue: #0071e3;
+      --green: #248a3d;
+      --red: #d70015;
+      --amber: #b26a00;
+      --radius: 8px;
+      --shadow: 0 18px 48px rgba(29, 29, 31, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #fbfbfd 0%, var(--bg) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+    .topbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 22px;
+      background: rgba(255,255,255,0.78);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(24px);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, #101012, #3d4148 56%, #0071e3);
+    }
+    .brand strong { display: block; font-size: 17px; }
+    .brand span { display: block; color: var(--muted); font-size: 12px; }
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .button {
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    table .button {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    .button.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    main {
+      width: min(1180px, calc(100% - 32px));
+      margin: 22px auto;
+      display: grid;
+      gap: 14px;
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .card, .table-wrap, .review {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(22px);
+    }
+    .card {
+      padding: 14px;
+      min-height: 92px;
+    }
+    .card span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .card strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .review {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 14px;
+      padding: 16px;
+    }
+    .review-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .review h2 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.2;
+    }
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      min-height: 76px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.52);
+    }
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .metric strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1.1;
+    }
+    .review-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .review-item {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.52);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .review-item strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .table-wrap { overflow: auto; }
+    .orders-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255,255,255,0.52);
+    }
+    .orders-toolbar h2 {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(118,118,128,0.08);
+    }
+    .segmented button {
+      height: 30px;
+      min-width: 64px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .segmented button.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(29,29,31,0.08);
+    }
+    table {
+      width: 100%;
+      min-width: 1320px;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.62);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+    tr:last-child td { border-bottom: 0; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: rgba(118,118,128,0.11);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pill.green { color: var(--green); background: rgba(36,138,61,0.1); }
+    .pill.red { color: var(--red); background: rgba(215,0,21,0.08); }
+    .pill.blue { color: var(--blue); background: rgba(0,113,227,0.09); }
+    .failure {
+      max-width: 320px;
+      white-space: normal;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .empty {
+      padding: 48px 18px;
+      text-align: center;
+      color: var(--muted);
+    }
+    @media (max-width: 860px) {
+      .topbar { height: auto; padding: 12px; align-items: flex-start; flex-direction: column; }
+      .nav { width: 100%; }
+      .button { flex: 1; }
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .review { grid-template-columns: 1fr; }
+      .orders-toolbar { align-items: flex-start; flex-direction: column; }
+      .segmented { width: 100%; }
+      .segmented button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div>
+        <strong>订单盈亏</strong>
+        <span>Paper Trade Performance</span>
+      </div>
+    </div>
+    <nav class="nav">
+      <a class="button" href="/">返回交易台</a>
+      <a class="button" href="/failure-review.html">失败复盘</a>
+      <button class="button primary" id="refreshBtn" type="button">刷新</button>
+    </nav>
+  </header>
+  <main>
+    <section class="summary" id="summary"></section>
+    <section class="review" id="failureReview"></section>
+    <section class="table-wrap">
+      <div class="orders-toolbar">
+        <h2>订单列表</h2>
+        <div class="segmented" id="orderFilter" aria-label="订单盈亏筛选">
+          <button class="active" type="button" data-filter="all">全部</button>
+          <button type="button" data-filter="profit">盈利</button>
+          <button type="button" data-filter="loss">亏损</button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>时间</th>
+            <th>品种</th>
+            <th>方向</th>
+            <th>状态</th>
+            <th>杠杆</th>
+            <th>入场</th>
+            <th>止损</th>
+            <th>目标</th>
+            <th>现价</th>
+            <th>保证金</th>
+            <th>名义价值</th>
+            <th>计划盈亏比</th>
+            <th>实际 R</th>
+            <th>PnL</th>
+            <th>操作</th>
+            <th>失败原因</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+      <div class="empty" id="emptyState">暂无订单。</div>
+    </section>
+  </main>
+  <script src="/orders.js"></script>
+</body>
+</html>

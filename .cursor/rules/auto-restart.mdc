@@ -1,0 +1,15 @@
+---
+description: 改代码后自动重启 PA Lens 开发服务器
+alwaysApply: true
+---
+
+# 改完即重启
+
+修改本项目 `src/`、`public/` 或根目录配置后，**必须**重启开发服务器，使改动生效。
+
+1. 优先使用已在跑的 `npm run dev`（nodemon 会自动重启）；若未运行或端口异常，手动执行：
+   ```bash
+   (lsof -ti :5174 | xargs kill -9 2>/dev/null || true); sleep 1; npm run dev
+   ```
+2. 确认输出含 `PA Lens running at http://127.0.0.1:5174` 后再继续或回复用户。
+3. 仅改 `data/paper-trades.json` 等运行时数据、且未改代码时，不必重启。

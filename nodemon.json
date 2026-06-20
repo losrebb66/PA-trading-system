@@ -1,0 +1,6 @@
+{
+  "watch": ["src", "public"],
+  "ext": "js,json,html,css",
+  "ignore": ["data/paper-trades.json"],
+  "delay": 400
+}
